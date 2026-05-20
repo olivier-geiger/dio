@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maîtriser Dio — Guide Complet Flutter & Riverpod</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1528;
+    --bg3: #141c35;
+    --surface: #1a2340;
+    --surface2: #1f2a4a;
+    --accent: #54d4ff;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #10b981;
+    --danger: #f43f5e;
+    --text: #e8edf8;
+    --muted: #8b9cc4;
+    --border: rgba(84,212,255,0.12);
+    --border2: rgba(84,212,255,0.25);
+    --mono: 'Space Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ===== BACKGROUND GRID ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(84,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(84,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(84,212,255,0.1) 0%, transparent 70%);
+    top: 30%; left: 20%;
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(84,212,255,0.08);
+    border: 1px solid var(--border2);
+    border-radius: 100px;
+    padding: 0.4rem 1.2rem;
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    color: var(--accent);
+    margin-bottom: 2rem;
+    letter-spacing: 0.1em;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.5); }
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+
+  .hero h1 .gradient {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, #f472b6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.2rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent) 0%, #3b82f6 100%);
+    color: #0a0e1a;
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: var(--sans);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--border2);
+    padding: 0.85rem 2rem;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s;
+  }
+
+  .btn-outline:hover { background: rgba(84,212,255,0.08); }
+
+  /* ===== TECH STACK PILLS ===== */
+  .stack-pills {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+  }
+
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    font-weight: 700;
+    border: 1px solid;
+  }
+
+  .pill-blue { color: #54d4ff; border-color: rgba(84,212,255,0.3); background: rgba(84,212,255,0.06); }
+  .pill-purple { color: #a78bfa; border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.06); }
+  .pill-green { color: #34d399; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.06); }
+  .pill-amber { color: #fbbf24; border-color: rgba(251,191,36,0.3); background: rgba(251,191,36,0.06); }
+
+  /* ===== SECTIONS ===== */
+  section { position: relative; z-index: 1; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .section-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 600px;
+    margin-bottom: 3rem;
+  }
+
+  /* ===== INTRO CARDS ===== */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .intro-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+
+  .card-icon {
+    width: 48px; height: 48px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .icon-blue { background: rgba(84,212,255,0.1); }
+  .icon-purple { background: rgba(124,58,237,0.15); }
+  .icon-green { background: rgba(16,185,129,0.1); }
+  .icon-amber { background: rgba(245,158,11,0.1); }
+
+  .intro-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .intro-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ===== CODE BLOCKS ===== */
+  .code-card {
+    background: #0d1220;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin: 2rem 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .code-dots span {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+
+  .dot-r { background: #f43f5e; }
+  .dot-y { background: #f59e0b; }
+  .dot-g { background: #10b981; }
+
+  .code-filename {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .code-lang {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(84,212,255,0.08);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+  }
+
+  pre {
+    padding: 1.5rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  code { font-family: var(--mono); }
+
+  /* Syntax highlighting */
+  .kw { color: #c792ea; }
+  .cls { color: #82aaff; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .var { color: #eeffff; }
+  .op { color: #89ddff; }
+  .type { color: #ffcb6b; }
+  .ann { color: #f07178; }
+  .prop { color: #89ddff; }
+
+  /* ===== STEPS ===== */
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .step-num {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .step-num::after {
+    content: '';
+    position: absolute;
+    bottom: -3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: calc(3rem - 4px);
+    background: linear-gradient(to bottom, var(--border2), transparent);
+  }
+
+  .step:last-child .step-num::after { display: none; }
+
+  .step-content h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .step-content p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  /* ===== FEATURE TABLE ===== */
+  .feat-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+  }
+
+  .feat-table th {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feat-table td {
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+
+  .feat-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .tag {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+
+  .tag-green { background: rgba(16,185,129,0.12); color: #34d399; }
+  .tag-blue { background: rgba(84,212,255,0.1); color: var(--accent); }
+  .tag-purple { background: rgba(167,139,250,0.1); color: #a78bfa; }
+  .tag-amber { background: rgba(251,191,36,0.1); color: #fbbf24; }
+
+  /* ===== FLOW DIAGRAM ===== */
+  .flow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin: 2rem 0;
+  }
+
+  .flow-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .flow-box {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.85rem;
+    font-family: var(--mono);
+    text-align: center;
+    min-width: 120px;
+  }
+
+  .flow-box .label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .flow-box .name { color: var(--accent); font-weight: 700; }
+
+  .flow-arrow {
+    color: var(--muted);
+    font-size: 1.2rem;
+  }
+
+  /* ===== RIVERPOD ===== */
+  .riverpod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .provider-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+  }
+
+  .provider-card .provider-name {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.35rem;
+  }
+
+  .provider-card .provider-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* ===== CALLOUT ===== */
+  .callout {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .callout-info {
+    background: rgba(84,212,255,0.06);
+    border: 1px solid rgba(84,212,255,0.2);
+    color: var(--text);
+  }
+
+  .callout-warn {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    color: var(--text);
+  }
+
+  .callout-success {
+    background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.2);
+    color: var(--text);
+  }
+
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* ===== DART FROG SECTION ===== */
+  .dartfrog-banner {
+    background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(84,212,255,0.08) 100%);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    margin: 2rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dartfrog-banner::before {
+    content: '🐸';
+    position: absolute;
+    right: 2rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 5rem;
+    opacity: 0.15;
+  }
+
+  .dartfrog-banner h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #34d399;
+  }
+
+  .dartfrog-banner p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 600px;
+  }
+
+  /* ===== CHECKLIST ===== */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .check { color: var(--accent4); flex-shrink: 0; font-size: 1rem; }
+
+  /* ===== METHODS TABLE ===== */
+  .methods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+
+  .method-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+
+  .method-name {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
+  .method-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  footer .footer-logo {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  footer p { max-width: 500px; margin: 0 auto; line-height: 1.8; }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    margin: 0;
+  }
+
+  /* ===== SCROLL ANIMATIONS ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ===== INLINE CODE ===== */
+  p code, li code {
+    background: rgba(84,212,255,0.08);
+    color: var(--accent);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.88em;
+    font-family: var(--mono);
+  }
+
+  /* ===== 2 COL LAYOUT ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 1fr; }
+    .step-num::after { display: none; }
+    nav .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">⚡ DIO MASTERY</a>
+  <ul class="nav-links">
+    <li><a href="#intro">Intro</a></li>
+    <li><a href="#setup">Setup</a></li>
+    <li><a href="#requetes">Requêtes</a></li>
+    <li><a href="#interceptors">Interceptors</a></li>
+    <li><a href="#riverpod">Riverpod</a></li>
+    <li><a href="#dartfrog">Dart Frog</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div style="position: relative; z-index: 2;">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Guide complet pour débutants — Flutter · Dart
+    </div>
+    <h1>
+      Maîtriser <span class="gradient">Dio</span><br>de A à Z
+    </h1>
+    <p class="hero-sub">
+      Requêtes HTTP, interceptors, gestion d'erreurs, intégration Riverpod
+      et compatibilité Dart Frog — tout ce qu'il faut pour devenir autonome.
+    </p>
+    <div class="hero-ctas">
+      <a href="#setup" class="btn-primary">Commencer le guide →</a>
+      <a href="#riverpod" class="btn-outline">Voir Riverpod</a>
+    </div>
+    <div class="stack-pills">
+      <span class="pill pill-blue">📦 dio: ^5.x</span>
+      <span class="pill pill-purple">🎯 flutter_riverpod</span>
+      <span class="pill pill-green">🐸 dart_frog compatible</span>
+      <span class="pill pill-amber">🔐 JWT Auth</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="container">
+    <p class="section-label">01 — Introduction</p>
+    <h2 class="section-title">C'est quoi Dio, et pourquoi l'utiliser ?</h2>
+    <p class="section-sub">
+      Flutter inclut déjà <code>http</code>, le package de base. Dio va bien plus loin
+      avec des interceptors, une gestion d'erreurs avancée, et une API claire pour les débutants.
+    </p>
+
+    <div class="intro-grid reveal">
+      <div class="intro-card">
+        <div class="card-icon icon-blue">🌐</div>
+        <h3>Client HTTP puissant</h3>
+        <p>Dio gère GET, POST, PUT, PATCH, DELETE avec une syntaxe simple. Plus de boilerplate qu'avec <code>http</code>.</p>
+      </div>
+      <div class="intro-card">
+        <div class="card-icon icon-purple">🔧</div>
+        <h3>Interceptors magiques</h3>
+        <p>Modifie chaque requête/réponse automatiquement : ajout de tokens, logs, retry automatique…</p>
+      </div>
+      <div class="intro-card">
+        <div class="card-icon icon-green">🛡️</div>
+        <h3>Gestion d'erreurs claire</h3>
+        <p><code>DioException</code> centralise toutes les erreurs réseau avec des types bien définis.</p>
+      </div>
+      <div class="intro-card">
+        <div class="card-icon icon-amber">🔄</div>
+        <h3>CancelToken & Timeout</h3>
+        <p>Annulez des requêtes en cours, définissez des timeouts précis, gérez la progression des uploads.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-info reveal">
+      <span class="callout-icon">💡</span>
+      <div>
+        <strong>Bonne nouvelle :</strong> Dio utilise exactement les mêmes concepts HTTP qu'avec Dart Frog côté serveur.
+        Apprendre Dio côté client, c'est aussi comprendre ce que ton backend reçoit !
+      </div>
+    </div>
+
+    <div class="flow-diagram reveal">
+      <p style="text-align:center; font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; font-family: var(--mono);">FLUX D'UNE REQUÊTE DIO</p>
+      <div class="flow-row">
+        <div class="flow-box">
+          <span class="label">Flutter App</span>
+          <span class="name">Widget</span>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-box">
+          <span class="label">Provider</span>
+          <span class="name">Riverpod</span>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-box">
+          <span class="label">Service</span>
+          <span class="name">DioClient</span>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-box">
+          <span class="label">Interceptor</span>
+          <span class="name">Auth / Log</span>
+        </div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-box">
+          <span class="label">API Backend</span>
+          <span class="name">Dart Frog 🐸</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="container">
+    <p class="section-label">02 — Installation</p>
+    <h2 class="section-title">Setup de zéro en 3 étapes</h2>
+    <p class="section-sub">Installe Dio dans ton projet Flutter et structure ton code dès le départ.</p>
+
+    <div class="steps-list">
+
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Ajouter les dépendances</h3>
+          <p>Dans ton <code>pubspec.yaml</code>, ajoute Dio et Riverpod :</p>
+          <div class="code-card">
+            <div class="code-header">
+              <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+              <span class="code-filename">pubspec.yaml</span>
+              <span class="code-lang">YAML</span>
+            </div>
+            <pre><span class="prop">dependencies</span><span class="op">:</span>
+  <span class="prop">flutter</span><span class="op">:</span>
+    <span class="prop">sdk</span><span class="op">:</span> <span class="str">flutter</span>
+
+  <span class="cmt"># Client HTTP puissant</span>
+  <span class="prop">dio</span><span class="op">:</span> <span class="str">^5.4.0</span>
+
+  <span class="cmt"># Gestion d'état réactive</span>
+  <span class="prop">flutter_riverpod</span><span class="op">:</span> <span class="str">^2.5.1</span>
+  <span class="prop">riverpod_annotation</span><span class="op">:</span> <span class="str">^2.3.5</span>
+
+  <span class="cmt"># Sérialisation JSON (optionnel mais recommandé)</span>
+  <span class="prop">json_annotation</span><span class="op">:</span> <span class="str">^4.8.1</span>
+  <span class="prop">freezed_annotation</span><span class="op">:</span> <span class="str">^2.4.1</span>
+
+<span class="prop">dev_dependencies</span><span class="op">:</span>
+  <span class="prop">build_runner</span><span class="op">:</span> <span class="str">^2.4.8</span>
+  <span class="prop">riverpod_generator</span><span class="op">:</span> <span class="str">^2.4.0</span>
+  <span class="prop">json_serializable</span><span class="op">:</span> <span class="str">^6.7.1</span>
+  <span class="prop">freezed</span><span class="op">:</span> <span class="str">^2.4.7</span></pre>
+          </div>
+          <div class="callout callout-info">
+            <span class="callout-icon">📦</span>
+            <div>Ensuite lance <code>flutter pub get</code> dans ton terminal pour installer tout ça.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Créer le client Dio centralisé</h3>
+          <p>Une seule instance Dio partagée dans toute l'app. C'est le principe de <em>singleton</em>.</p>
+          <div class="code-card">
+            <div class="code-header">
+              <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+              <span class="code-filename">lib/core/dio_client.dart</span>
+              <span class="code-lang">Dart</span>
+            </div>
+            <pre><span class="kw">import</span> <span class="str">'package:dio/dio.dart'</span><span class="op">;</span>
+
+<span class="cmt">// La base URL de ton API (Dart Frog par exemple)</span>
+<span class="kw">const</span> <span class="type">String</span> <span class="var">kBaseUrl</span> <span class="op">=</span> <span class="str">'http://localhost:8080'</span><span class="op">;</span>
+
+<span class="type">Dio</span> <span class="fn">createDio</span><span class="op">() {</span>
+  <span class="kw">final</span> <span class="var">dio</span> <span class="op">=</span> <span class="type">Dio</span><span class="op">(</span>
+    <span class="type">BaseOptions</span><span class="op">(</span>
+      <span class="prop">baseUrl</span><span class="op">:</span> <span class="var">kBaseUrl</span><span class="op">,</span>
+      <span class="prop">connectTimeout</span><span class="op">:</span> <span class="kw">const</span> <span class="type">Duration</span><span class="op">(</span><span class="prop">seconds</span><span class="op">:</span> <span class="num">10</span><span class="op">),</span>
+      <span class="prop">receiveTimeout</span><span class="op">:</span> <span class="kw">const</span> <span class="type">Duration</span><span class="op">(</span><span class="prop">seconds</span><span class="op">:</span> <span class="num">30</span><span class="op">),</span>
+      <span class="prop">headers</span><span class="op">: {</span>
+        <span class="str">'Content-Type'</span><span class="op">:</span> <span class="str">'application/json'</span><span class="op">,</span>
+        <span class="str">'Accept'</span><span class="op">:</span> <span class="str">'application/json'</span><span class="op">,</span>
+      <span class="op">},</span>
+    <span class="op">),</span>
+  <span class="op">);</span>
+
+  <span class="cmt">// Ajouter les interceptors (on verra ça plus loin)</span>
+  <span class="var">dio</span><span class="op">.</span><span class="prop">interceptors</span><span class="op">.</span><span class="fn">addAll</span><span class="op">([</span>
+    <span class="type">LogInterceptor</span><span class="op">(</span><span class="prop">requestBody</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="prop">responseBody</span><span class="op">:</span> <span class="kw">true</span><span class="op">),</span>
+  <span class="op">]);</span>
+
+  <span class="kw">return</span> <span class="var">dio</span><span class="op">;</span>
+<span class="op">}</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Wrapper dans Riverpod</h3>
+          <p>On expose le client Dio via un Provider Riverpod pour l'injecter partout proprement.</p>
+          <div class="code-card">
+            <div class="code-header">
+              <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+              <span class="code-filename">lib/core/providers.dart</span>
+              <span class="code-lang">Dart</span>
+            </div>
+            <pre><span class="kw">import</span> <span class="str">'package:flutter_riverpod/flutter_riverpod.dart'</span><span class="op">;</span>
+<span class="kw">import</span> <span class="str">'package:dio/dio.dart'</span><span class="op">;</span>
+<span class="kw">import</span> <span class="str">'dio_client.dart'</span><span class="op">;</span>
+
+<span class="cmt">// Provider global — une seule instance Dio dans toute l'app</span>
+<span class="kw">final</span> <span class="var">dioProvider</span> <span class="op">=</span> <span class="type">Provider</span><span class="op">&lt;</span><span class="type">Dio</span><span class="op">&gt;(</span>
+  <span class="op">(</span><span class="var">ref</span><span class="op">)</span> <span class="op">=&gt;</span> <span class="fn">createDio</span><span class="op">(),</span>
+<span class="op">);</span>
+
+<span class="cmt">// Dans main.dart, entoure ton app de ProviderScope :</span>
+<span class="kw">void</span> <span class="fn">main</span><span class="op">() {</span>
+  <span class="fn">runApp</span><span class="op">(</span>
+    <span class="kw">const</span> <span class="type">ProviderScope</span><span class="op">(</span>
+      <span class="prop">child</span><span class="op">:</span> <span class="type">MyApp</span><span class="op">(),</span>
+    <span class="op">),</span>
+  <span class="op">);</span>
+<span class="op">}</span></pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- REQUÊTES HTTP -->
+<section id="requetes">
+  <div class="container">
+    <p class="section-label">03 — Requêtes HTTP</p>
+    <h2 class="section-title">Les 5 méthodes HTTP essentielles</h2>
+    <p class="section-sub">GET, POST, PUT, PATCH, DELETE — avec Dio, chaque méthode a une syntaxe claire et cohérente.</p>
+
+    <div class="methods-grid reveal">
+      <div class="method-item">
+        <div class="method-name">GET</div>
+        <div class="method-desc">Récupère des données. Ne modifie rien côté serveur.</div>
+      </div>
+      <div class="method-item">
+        <div class="method-name">POST</div>
+        <div class="method-desc">Envoie des données pour créer une ressource.</div>
+      </div>
+      <div class="method-item">
+        <div class="method-name">PUT</div>
+        <div class="method-desc">Remplace complètement une ressource existante.</div>
+      </div>
+      <div class="method-item">
+        <div class="method-name">PATCH</div>
+        <div class="method-desc">Modifie partiellement une ressource.</div>
+      </div>
+      <div class="method-item">
+        <div class="method-name">DELETE</div>
+        <div class="method-desc">Supprime une ressource côté serveur.</div>
+      </div>
+    </div>
+
+    <!-- GET -->
+    <div class="code-card reveal">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-filename">lib/features/users/user_service.dart</span>
+        <span class="code-lang">Dart — GET</span>
+      </div>
+      <pre><span class="kw">class</span> <span class="cls">UserService</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="type">Dio</span> <span class="var">_dio</span><span class="op">;</span>
+  <span class="cls">UserService</span><span class="op">(</span><span class="kw">this</span><span class="op">.</span><span class="var">_dio</span><span class="op">);</span>
+
+  <span class="cmt">// ──── GET — Récupérer une liste ────</span>
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">List</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;&gt;</span> <span class="fn">getUsers</span><span class="op">() async {</span>
+    <span class="kw">try</span> <span class="op">{</span>
+      <span class="kw">final</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">get</span><span class="op">(</span><span class="str">'/users'</span><span class="op">);</span>
+
+      <span class="cmt">// response.data contient le JSON parsé automatiquement</span>
+      <span class="kw">final</span> <span class="var">list</span> <span class="op">=</span> <span class="var">response</span><span class="op">.</span><span class="prop">data</span> <span class="kw">as</span> <span class="type">List</span><span class="op">;</span>
+      <span class="kw">return</span> <span class="var">list</span><span class="op">.</span><span class="fn">map</span><span class="op">(</span><span class="fn">User.fromJson</span><span class="op">).</span><span class="fn">toList</span><span class="op">();</span>
+    <span class="op">}</span> <span class="kw">on</span> <span class="type">DioException</span> <span class="kw">catch</span> <span class="op">(</span><span class="var">e</span><span class="op">) {</span>
+      <span class="kw">throw</span> <span class="fn">_handleError</span><span class="op">(</span><span class="var">e</span><span class="op">);</span>
+    <span class="op">}</span>
+  <span class="op">}</span>
+
+  <span class="cmt">// ──── GET avec paramètres de query ────</span>
+  <span class="cmt">// Résultat: GET /users?page=1&amp;limit=20&amp;search=alice</span>
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">List</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;&gt;</span> <span class="fn">searchUsers</span><span class="op">(</span><span class="type">String</span> <span class="var">query</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">final</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">get</span><span class="op">(</span>
+      <span class="str">'/users'</span><span class="op">,</span>
+      <span class="prop">queryParameters</span><span class="op">: {</span>
+        <span class="str">'page'</span><span class="op">:</span> <span class="num">1</span><span class="op">,</span>
+        <span class="str">'limit'</span><span class="op">:</span> <span class="num">20</span><span class="op">,</span>
+        <span class="str">'search'</span><span class="op">:</span> <span class="var">query</span><span class="op">,</span>
+      <span class="op">},</span>
+    <span class="op">);</span>
+    <span class="kw">return</span> <span class="op">(</span><span class="var">response</span><span class="op">.</span><span class="prop">data</span> <span class="kw">as</span> <span class="type">List</span><span class="op">).</span><span class="fn">map</span><span class="op">(</span><span class="fn">User.fromJson</span><span class="op">).</span><span class="fn">toList</span><span class="op">();</span>
+  <span class="op">}</span>
+
+  <span class="cmt">// ──── POST — Créer une ressource ────</span>
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;</span> <span class="fn">createUser</span><span class="op">({</span>
+    <span class="kw">required</span> <span class="type">String</span> <span class="var">name</span><span class="op">,</span>
+    <span class="kw">required</span> <span class="type">String</span> <span class="var">email</span><span class="op">,</span>
+  <span class="op">})</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">final</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">post</span><span class="op">(</span>
+      <span class="str">'/users'</span><span class="op">,</span>
+      <span class="prop">data</span><span class="op">: {</span>
+        <span class="str">'name'</span><span class="op">:</span> <span class="var">name</span><span class="op">,</span>
+        <span class="str">'email'</span><span class="op">:</span> <span class="var">email</span><span class="op">,</span>
+      <span class="op">},</span>
+    <span class="op">);</span>
+    <span class="kw">return</span> <span class="type">User</span><span class="op">.</span><span class="fn">fromJson</span><span class="op">(</span><span class="var">response</span><span class="op">.</span><span class="prop">data</span><span class="op">);</span>
+  <span class="op">}</span>
+
+  <span class="cmt">// ──── PUT — Remplacer complètement ────</span>
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;</span> <span class="fn">updateUser</span><span class="op">(</span><span class="type">String</span> <span class="var">id</span><span class="op">,</span> <span class="type">User</span> <span class="var">user</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">final</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">put</span><span class="op">(</span><span class="str">'/users/</span><span class="op">$</span><span class="var">id</span><span class="str">'</span><span class="op">,</span> <span class="prop">data</span><span class="op">:</span> <span class="var">user</span><span class="op">.</span><span class="fn">toJson</span><span class="op">());</span>
+    <span class="kw">return</span> <span class="type">User</span><span class="op">.</span><span class="fn">fromJson</span><span class="op">(</span><span class="var">response</span><span class="op">.</span><span class="prop">data</span><span class="op">);</span>
+  <span class="op">}</span>
+
+  <span class="cmt">// ──── DELETE ────</span>
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="kw">void</span><span class="op">&gt;</span> <span class="fn">deleteUser</span><span class="op">(</span><span class="type">String</span> <span class="var">id</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">delete</span><span class="op">(</span><span class="str">'/users/</span><span class="op">$</span><span class="var">id</span><span class="str">'</span><span class="op">);</span>
+  <span class="op">}</span>
+<span class="op">}</span></pre>
+    </div>
+
+    <!-- GESTION ERREURS -->
+    <h3 style="font-size: 1.3rem; font-weight: 700; margin: 3rem 0 1rem;">Gestion des erreurs avec DioException</h3>
+    <p style="color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem;">
+      Dio centralise toutes les erreurs dans <code>DioException</code> avec un <code>type</code> précis — fini les <code>catch (e)</code> aveugles.
+    </p>
+
+    <div class="code-card reveal">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-filename">lib/core/exceptions.dart</span>
+        <span class="code-lang">Dart</span>
+      </div>
+      <pre><span class="kw">String</span> <span class="fn">_handleError</span><span class="op">(</span><span class="type">DioException</span> <span class="var">e</span><span class="op">)</span> <span class="op">{</span>
+  <span class="kw">switch</span> <span class="op">(</span><span class="var">e</span><span class="op">.</span><span class="prop">type</span><span class="op">) {</span>
+
+    <span class="kw">case</span> <span class="type">DioExceptionType</span><span class="op">.</span><span class="prop">connectionTimeout</span><span class="op">:</span>
+      <span class="kw">return</span> <span class="str">'Connexion trop lente — vérifie ta connexion internet'</span><span class="op">;</span>
+
+    <span class="kw">case</span> <span class="type">DioExceptionType</span><span class="op">.</span><span class="prop">receiveTimeout</span><span class="op">:</span>
+      <span class="kw">return</span> <span class="str">'Le serveur met trop de temps à répondre'</span><span class="op">;</span>
+
+    <span class="kw">case</span> <span class="type">DioExceptionType</span><span class="op">.</span><span class="prop">badResponse</span><span class="op">:</span>
+      <span class="cmt">// Le serveur a répondu, mais avec une erreur (4xx, 5xx)</span>
+      <span class="kw">final</span> <span class="var">statusCode</span> <span class="op">=</span> <span class="var">e</span><span class="op">.</span><span class="prop">response</span><span class="op">?.</span><span class="prop">statusCode</span><span class="op">;</span>
+      <span class="kw">return</span> <span class="kw">switch</span> <span class="op">(</span><span class="var">statusCode</span><span class="op">) {</span>
+        <span class="num">400</span> <span class="op">=&gt;</span> <span class="str">'Données invalides envoyées au serveur'</span><span class="op">,</span>
+        <span class="num">401</span> <span class="op">=&gt;</span> <span class="str">'Non authentifié — connecte-toi'</span><span class="op">,</span>
+        <span class="num">403</span> <span class="op">=&gt;</span> <span class="str">'Accès refusé'</span><span class="op">,</span>
+        <span class="num">404</span> <span class="op">=&gt;</span> <span class="str">'Ressource introuvable'</span><span class="op">,</span>
+        <span class="num">500</span> <span class="op">=&gt;</span> <span class="str">'Erreur interne du serveur'</span><span class="op">,</span>
+        <span class="kw">_</span>   <span class="op">=&gt;</span> <span class="str">'Erreur HTTP </span><span class="op">$</span><span class="var">statusCode</span><span class="str">'</span><span class="op">,</span>
+      <span class="op">};</span>
+
+    <span class="kw">case</span> <span class="type">DioExceptionType</span><span class="op">.</span><span class="prop">cancel</span><span class="op">:</span>
+      <span class="kw">return</span> <span class="str">'Requête annulée'</span><span class="op">;</span>
+
+    <span class="kw">case</span> <span class="type">DioExceptionType</span><span class="op">.</span><span class="prop">connectionError</span><span class="op">:</span>
+      <span class="kw">return</span> <span class="str">'Pas de connexion internet'</span><span class="op">;</span>
+
+    <span class="kw">default</span><span class="op">:</span>
+      <span class="kw">return</span> <span class="str">'Une erreur inattendue s\'est produite'</span><span class="op">;</span>
+  <span class="op">}</span>
+<span class="op">}</span></pre>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INTERCEPTORS -->
+<section id="interceptors">
+  <div class="container">
+    <p class="section-label">04 — Interceptors</p>
+    <h2 class="section-title">Les Interceptors — ton superpouvoir</h2>
+    <p class="section-sub">
+      Un interceptor se glisse entre chaque requête et réponse. C'est là qu'on automatise
+      l'authentification, les logs, et le retry.
+    </p>
+
+    <table class="feat-table reveal">
+      <thead>
+        <tr>
+          <th>Interceptor</th>
+          <th>Rôle</th>
+          <th>Cas d'usage typique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag tag-purple">AuthInterceptor</span></td>
+          <td>Ajoute le Bearer token à chaque requête</td>
+          <td>JWT, OAuth2, sessions</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-blue">LogInterceptor</span></td>
+          <td>Affiche les requêtes/réponses dans la console</td>
+          <td>Debug, développement</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-amber">RetryInterceptor</span></td>
+          <td>Relance automatiquement après une erreur</td>
+          <td>Réseau instable</td>
+        </tr>
+        <tr>
+          <td><span class="tag tag-green">CacheInterceptor</span></td>
+          <td>Met en cache les réponses GET</td>
+          <td>Mode hors ligne</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="code-card reveal">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-filename">lib/core/auth_interceptor.dart</span>
+        <span class="code-lang">Dart — Interceptor JWT</span>
+      </div>
+      <pre><span class="kw">class</span> <span class="cls">AuthInterceptor</span> <span class="kw">extends</span> <span class="cls">Interceptor</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="type">Ref</span> <span class="var">_ref</span><span class="op">;</span> <span class="cmt">// Riverpod ref pour lire le token</span>
+  <span class="cls">AuthInterceptor</span><span class="op">(</span><span class="kw">this</span><span class="op">.</span><span class="var">_ref</span><span class="op">);</span>
+
+  <span class="cmt">// ① Avant chaque requête → on injecte le token</span>
+  <span class="op">@override</span>
+  <span class="kw">void</span> <span class="fn">onRequest</span><span class="op">(</span>
+    <span class="type">RequestOptions</span> <span class="var">options</span><span class="op">,</span>
+    <span class="type">RequestInterceptorHandler</span> <span class="var">handler</span><span class="op">,</span>
+  <span class="op">) {</span>
+    <span class="kw">final</span> <span class="var">token</span> <span class="op">=</span> <span class="var">_ref</span><span class="op">.</span><span class="fn">read</span><span class="op">(</span><span class="var">authTokenProvider</span><span class="op">);</span>
+
+    <span class="kw">if</span> <span class="op">(</span><span class="var">token</span> <span class="op">!=</span> <span class="kw">null</span><span class="op">) {</span>
+      <span class="cmt">// Ajoute "Authorization: Bearer xxx" à chaque requête</span>
+      <span class="var">options</span><span class="op">.</span><span class="prop">headers</span><span class="op">[</span><span class="str">'Authorization'</span><span class="op">] =</span> <span class="str">'Bearer </span><span class="op">$</span><span class="var">token</span><span class="str">'</span><span class="op">;</span>
+    <span class="op">}</span>
+
+    <span class="var">handler</span><span class="op">.</span><span class="fn">next</span><span class="op">(</span><span class="var">options</span><span class="op">);</span> <span class="cmt">// Continue la requête</span>
+  <span class="op">}</span>
+
+  <span class="cmt">// ② Après chaque réponse → on peut logger ou transformer</span>
+  <span class="op">@override</span>
+  <span class="kw">void</span> <span class="fn">onResponse</span><span class="op">(</span>
+    <span class="type">Response</span> <span class="var">response</span><span class="op">,</span>
+    <span class="type">ResponseInterceptorHandler</span> <span class="var">handler</span><span class="op">,</span>
+  <span class="op">) {</span>
+    <span class="var">handler</span><span class="op">.</span><span class="fn">next</span><span class="op">(</span><span class="var">response</span><span class="op">);</span>
+  <span class="op">}</span>
+
+  <span class="cmt">// ③ Si erreur → on peut tenter un refresh du token</span>
+  <span class="op">@override</span>
+  <span class="kw">void</span> <span class="fn">onError</span><span class="op">(</span>
+    <span class="type">DioException</span> <span class="var">err</span><span class="op">,</span>
+    <span class="type">ErrorInterceptorHandler</span> <span class="var">handler</span><span class="op">,</span>
+  <span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">if</span> <span class="op">(</span><span class="var">err</span><span class="op">.</span><span class="prop">response</span><span class="op">?.</span><span class="prop">statusCode</span> <span class="op">==</span> <span class="num">401</span><span class="op">) {</span>
+      <span class="cmt">// Token expiré → essaye de le renouveler</span>
+      <span class="kw">final</span> <span class="var">refreshed</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">_ref</span><span class="op">.</span><span class="fn">read</span><span class="op">(</span><span class="var">authProvider</span><span class="op">.</span><span class="prop">notifier</span><span class="op">).</span><span class="fn">refreshToken</span><span class="op">();</span>
+      <span class="kw">if</span> <span class="op">(</span><span class="var">refreshed</span><span class="op">) {</span>
+        <span class="cmt">// Relance la même requête avec le nouveau token</span>
+        <span class="kw">return</span> <span class="var">handler</span><span class="op">.</span><span class="fn">resolve</span><span class="op">(</span><span class="kw">await</span> <span class="fn">_retry</span><span class="op">(</span><span class="var">err</span><span class="op">.</span><span class="prop">requestOptions</span><span class="op">));</span>
+      <span class="op">}</span>
+    <span class="op">}</span>
+    <span class="var">handler</span><span class="op">.</span><span class="fn">next</span><span class="op">(</span><span class="var">err</span><span class="op">);</span>
+  <span class="op">}</span>
+
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">Response</span><span class="op">&gt;</span> <span class="fn">_retry</span><span class="op">(</span><span class="type">RequestOptions</span> <span class="var">options</span><span class="op">)</span> <span class="op">{</span>
+    <span class="kw">return</span> <span class="type">Dio</span><span class="op">().</span><span class="fn">fetch</span><span class="op">(</span><span class="var">options</span><span class="op">);</span>
+  <span class="op">}</span>
+<span class="op">}</span></pre>
+    </div>
+
+    <div class="callout callout-warn reveal">
+      <span class="callout-icon">⚠️</span>
+      <div>
+        <strong>À retenir :</strong> Appelle toujours <code>handler.next()</code>, <code>handler.resolve()</code> ou <code>handler.reject()</code>
+        dans chaque méthode, sinon la requête se bloque indéfiniment !
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RIVERPOD -->
+<section id="riverpod">
+  <div class="container">
+    <p class="section-label">05 — Riverpod</p>
+    <h2 class="section-title">Intégration Riverpod complète</h2>
+    <p class="section-sub">
+      Riverpod permet d'exposer les données de l'API à tes widgets de façon réactive,
+      avec gestion automatique des états loading/error/data.
+    </p>
+
+    <div class="riverpod-grid reveal">
+      <div class="provider-card">
+        <div class="provider-name">Provider</div>
+        <div class="provider-desc">Pour les objets immuables (ex: instance Dio)</div>
+        <div class="code-card" style="margin: 0;">
+          <pre style="padding: 1rem; font-size: 0.78rem;"><span class="kw">final</span> <span class="var">dioProvider</span> <span class="op">=</span>
+  <span class="type">Provider</span><span class="op">&lt;</span><span class="type">Dio</span><span class="op">&gt;((</span><span class="var">ref</span><span class="op">)</span> <span class="op">=&gt;</span> <span class="fn">createDio</span><span class="op">());</span></pre>
+        </div>
+      </div>
+      <div class="provider-card">
+        <div class="provider-name">FutureProvider</div>
+        <div class="provider-desc">Pour les appels async (API calls)</div>
+        <div class="code-card" style="margin: 0;">
+          <pre style="padding: 1rem; font-size: 0.78rem;"><span class="kw">final</span> <span class="var">usersProvider</span> <span class="op">=</span>
+  <span class="type">FutureProvider</span><span class="op">&lt;</span><span class="type">List</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;&gt;</span>
+  <span class="op">((</span><span class="var">ref</span><span class="op">)</span> <span class="op">=&gt;</span>
+    <span class="var">ref</span><span class="op">.</span><span class="fn">read</span><span class="op">(</span><span class="var">userServiceProvider</span><span class="op">)</span>
+        <span class="op">.</span><span class="fn">getUsers</span><span class="op">());</span></pre>
+        </div>
+      </div>
+      <div class="provider-card">
+        <div class="provider-name">NotifierProvider</div>
+        <div class="provider-desc">Pour état mutable avec actions (auth, forms)</div>
+        <div class="code-card" style="margin: 0;">
+          <pre style="padding: 1rem; font-size: 0.78rem;"><span class="kw">final</span> <span class="var">authProvider</span> <span class="op">=</span>
+  <span class="type">NotifierProvider</span><span class="op">&lt;</span><span class="type">AuthNotifier</span><span class="op">,</span>
+  <span class="type">AuthState</span><span class="op">&gt;(</span>
+    <span class="type">AuthNotifier</span><span class="op">.</span><span class="kw">new</span><span class="op">);</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="font-size: 1.3rem; font-weight: 700; margin: 3rem 0 1rem;">Exemple complet : liste d'utilisateurs</h3>
+
+    <div class="code-card reveal">
+      <div class="code-header">
+        <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <span class="code-filename">lib/features/users/users_screen.dart</span>
+        <span class="code-lang">Dart — Widget + Riverpod</span>
+      </div>
+      <pre><span class="cmt">// ─── 1. Le provider ───────────────────────────────────────────</span>
+<span class="kw">final</span> <span class="var">userServiceProvider</span> <span class="op">=</span> <span class="type">Provider</span><span class="op">((</span><span class="var">ref</span><span class="op">)</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="var">dio</span> <span class="op">=</span> <span class="var">ref</span><span class="op">.</span><span class="fn">watch</span><span class="op">(</span><span class="var">dioProvider</span><span class="op">);</span>
+  <span class="kw">return</span> <span class="type">UserService</span><span class="op">(</span><span class="var">dio</span><span class="op">);</span>
+<span class="op">});</span>
+
+<span class="kw">final</span> <span class="var">usersProvider</span> <span class="op">=</span> <span class="type">FutureProvider</span><span class="op">&lt;</span><span class="type">List</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;&gt;(</span>
+  <span class="op">(</span><span class="var">ref</span><span class="op">)</span> <span class="op">=&gt;</span> <span class="var">ref</span><span class="op">.</span><span class="fn">watch</span><span class="op">(</span><span class="var">userServiceProvider</span><span class="op">).</span><span class="fn">getUsers</span><span class="op">(),</span>
+<span class="op">);</span>
+
+<span class="cmt">// ─── 2. Le widget ─────────────────────────────────────────────</span>
+<span class="kw">class</span> <span class="cls">UsersScreen</span> <span class="kw">extends</span> <span class="cls">ConsumerWidget</span> <span class="op">{</span>
+  <span class="kw">const</span> <span class="cls">UsersScreen</span><span class="op">({</span><span class="kw">super</span><span class="op">.</span><span class="prop">key</span><span class="op">});</span>
+
+  <span class="op">@override</span>
+  <span class="type">Widget</span> <span class="fn">build</span><span class="op">(</span><span class="type">BuildContext</span> <span class="var">context</span><span class="op">,</span> <span class="type">WidgetRef</span> <span class="var">ref</span><span class="op">) {</span>
+    <span class="cmt">// .watch() se rebuild automatiquement quand les données changent</span>
+    <span class="kw">final</span> <span class="var">usersAsync</span> <span class="op">=</span> <span class="var">ref</span><span class="op">.</span><span class="fn">watch</span><span class="op">(</span><span class="var">usersProvider</span><span class="op">);</span>
+
+    <span class="kw">return</span> <span class="type">Scaffold</span><span class="op">(</span>
+      <span class="prop">appBar</span><span class="op">:</span> <span class="type">AppBar</span><span class="op">(</span><span class="prop">title</span><span class="op">:</span> <span class="kw">const</span> <span class="type">Text</span><span class="op">(</span><span class="str">'Utilisateurs'</span><span class="op">)),</span>
+      <span class="prop">body</span><span class="op">:</span> <span class="var">usersAsync</span><span class="op">.</span><span class="fn">when</span><span class="op">(</span>
+        <span class="cmt">// ✅ Données reçues</span>
+        <span class="prop">data</span><span class="op">: (</span><span class="var">users</span><span class="op">)</span> <span class="op">=&gt;</span> <span class="type">ListView</span><span class="op">.</span><span class="fn">builder</span><span class="op">(</span>
+          <span class="prop">itemCount</span><span class="op">:</span> <span class="var">users</span><span class="op">.</span><span class="prop">length</span><span class="op">,</span>
+          <span class="prop">itemBuilder</span><span class="op">: (</span><span class="var">_</span><span class="op">,</span> <span class="var">i</span><span class="op">)</span> <span class="op">=&gt;</span> <span class="type">ListTile</span><span class="op">(</span>
+            <span class="prop">title</span><span class="op">:</span> <span class="type">Text</span><span class="op">(</span><span class="var">users</span><span class="op">[</span><span class="var">i</span><span class="op">].</span><span class="prop">name</span><span class="op">),</span>
+            <span class="prop">subtitle</span><span class="op">:</span> <span class="type">Text</span><span class="op">(</span><span class="var">users</span><span class="op">[</span><span class="var">i</span><span class="op">].</span><span class="prop">email</span><span class="op">),</span>
+          <span class="op">),</span>
+        <span class="op">),</span>
+        <span class="cmt">// ⏳ Chargement en cours</span>
+        <span class="prop">loading</span><span class="op">: () =&gt;</span> <span class="kw">const</span> <span class="type">CircularProgressIndicator</span><span class="op">(),</span>
+        <span class="cmt">// ❌ Erreur</span>
+        <span class="prop">error</span><span class="op">: (</span><span class="var">err</span><span class="op">,</span> <span class="var">stack</span><span class="op">)</span> <span class="op">=&gt;</span> <span class="type">Center</span><span class="op">(</span>
+          <span class="prop">child</span><span class="op">:</span> <span class="type">Text</span><span class="op">(</span><span class="str">'Erreur: </span><span class="op">$</span><span class="var">err</span><span class="str">'</span><span class="op">),</span>
+        <span class="op">),</span>
+      <span class="op">),</span>
+    <span class="op">);</span>
+  <span class="op">}</span>
+<span class="op">}</span></pre>
+    </div>
+
+    <div class="callout callout-success reveal">
+      <span class="callout-icon">✅</span>
+      <div>
+        <strong>Le pattern <code>.when(data, loading, error)</code></strong> de Riverpod gère automatiquement
+        les 3 états d'un appel API. Plus besoin de gérer manuellement des variables <code>isLoading</code> !
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AVANCÉ -->
+<section id="avance">
+  <div class="container">
+    <p class="section-label">06 — Avancé</p>
+    <h2 class="section-title">Fonctionnalités avancées de Dio</h2>
+
+    <div class="two-col reveal">
+      <div>
+        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Upload de fichier avec progression</h3>
+        <div class="code-card">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span class="code-lang">Dart</span>
+          </div>
+          <pre><span class="kw">Future</span><span class="op">&lt;</span><span class="kw">void</span><span class="op">&gt;</span> <span class="fn">uploadAvatar</span><span class="op">(</span><span class="type">File</span> <span class="var">file</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="var">formData</span> <span class="op">=</span> <span class="type">FormData</span><span class="op">.</span><span class="fn">fromMap</span><span class="op">({</span>
+    <span class="str">'avatar'</span><span class="op">:</span> <span class="kw">await</span> <span class="type">MultipartFile</span><span class="op">.</span><span class="fn">fromFile</span><span class="op">(</span>
+      <span class="var">file</span><span class="op">.</span><span class="prop">path</span><span class="op">,</span>
+      <span class="prop">filename</span><span class="op">:</span> <span class="str">'avatar.jpg'</span><span class="op">,</span>
+    <span class="op">),</span>
+  <span class="op">});</span>
+
+  <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">post</span><span class="op">(</span>
+    <span class="str">'/upload'</span><span class="op">,</span>
+    <span class="prop">data</span><span class="op">:</span> <span class="var">formData</span><span class="op">,</span>
+    <span class="prop">onSendProgress</span><span class="op">: (</span><span class="var">sent</span><span class="op">,</span> <span class="var">total</span><span class="op">) {</span>
+      <span class="kw">final</span> <span class="var">pct</span> <span class="op">=</span> <span class="op">(</span><span class="var">sent</span> <span class="op">/</span> <span class="var">total</span> <span class="op">*</span> <span class="num">100</span><span class="op">).</span><span class="fn">round</span><span class="op">();</span>
+      <span class="fn">print</span><span class="op">(</span><span class="str">'Progression: </span><span class="op">$</span><span class="var">pct</span><span class="str">%'</span><span class="op">);</span>
+    <span class="op">},</span>
+  <span class="op">);</span>
+<span class="op">}</span></pre>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;">Annuler une requête avec CancelToken</h3>
+        <div class="code-card">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span class="code-lang">Dart</span>
+          </div>
+          <pre><span class="kw">class</span> <span class="cls">SearchService</span> <span class="op">{</span>
+  <span class="type">CancelToken</span><span class="op">?</span> <span class="var">_cancelToken</span><span class="op">;</span>
+
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">List</span><span class="op">&lt;</span><span class="type">Result</span><span class="op">&gt;&gt;</span> <span class="fn">search</span><span class="op">(</span><span class="type">String</span> <span class="var">q</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="cmt">// Annule la recherche précédente</span>
+    <span class="var">_cancelToken</span><span class="op">?.</span><span class="fn">cancel</span><span class="op">();</span>
+    <span class="var">_cancelToken</span> <span class="op">=</span> <span class="type">CancelToken</span><span class="op">();</span>
+
+    <span class="kw">final</span> <span class="var">response</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">_dio</span><span class="op">.</span><span class="fn">get</span><span class="op">(</span>
+      <span class="str">'/search'</span><span class="op">,</span>
+      <span class="prop">queryParameters</span><span class="op">: {</span><span class="str">'q'</span><span class="op">:</span> <span class="var">q</span><span class="op">},</span>
+      <span class="prop">cancelToken</span><span class="op">:</span> <span class="var">_cancelToken</span><span class="op">,</span>
+    <span class="op">);</span>
+    <span class="kw">return</span> <span class="op">...</span><span class="op">;</span>
+  <span class="op">}</span>
+<span class="op">}</span></pre>
+        </div>
+        <div class="callout callout-info" style="margin-top: 1rem;">
+          <span class="callout-icon">💡</span>
+          <div style="font-size: 0.85rem;">Parfait pour les champs de recherche avec debounce : annule la requête précédente avant d'en lancer une nouvelle.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DART FROG -->
+<section id="dartfrog">
+  <div class="container">
+    <p class="section-label">07 — Dart Frog</p>
+    <h2 class="section-title">Dio + Dart Frog — le duo parfait</h2>
+    <p class="section-sub">
+      Dart Frog est un framework backend Dart. Tes connaissances Dio s'appliquent directement
+      car tu parles le même langage des deux côtés.
+    </p>
+
+    <div class="dartfrog-banner reveal">
+      <h3>🐸 Pourquoi c'est génial ?</h3>
+      <p>
+        Tu écris ton backend en Dart (Dart Frog) et ton frontend en Dart (Flutter + Dio).
+        Les modèles, les types, et même les utilitaires peuvent être partagés dans un même
+        monorepo Dart. Zéro friction entre client et serveur.
+      </p>
+    </div>
+
+    <div class="two-col reveal" style="margin-top: 2rem;">
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--accent4);">🐸 Côté Dart Frog (serveur)</h3>
+        <div class="code-card">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span class="code-filename">routes/users/index.dart</span>
+          </div>
+          <pre><span class="kw">import</span> <span class="str">'package:dart_frog/dart_frog.dart'</span><span class="op">;</span>
+
+<span class="cmt">// GET /users — retourne tous les users</span>
+<span class="type">Response</span> <span class="fn">onRequest</span><span class="op">(</span><span class="type">RequestContext</span> <span class="var">context</span><span class="op">)</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="var">users</span> <span class="op">= [</span>
+    <span class="op">{</span><span class="str">'id'</span><span class="op">:</span> <span class="str">'1'</span><span class="op">,</span> <span class="str">'name'</span><span class="op">:</span> <span class="str">'Alice'</span><span class="op">},</span>
+    <span class="op">{</span><span class="str">'id'</span><span class="op">:</span> <span class="str">'2'</span><span class="op">,</span> <span class="str">'name'</span><span class="op">:</span> <span class="str">'Bob'</span><span class="op">},</span>
+  <span class="op">];</span>
+
+  <span class="kw">return</span> <span class="type">Response</span><span class="op">.</span><span class="fn">json</span><span class="op">(</span><span class="prop">body</span><span class="op">:</span> <span class="var">users</span><span class="op">);</span>
+<span class="op">}</span>
+
+<span class="cmt">// POST /users — crée un user</span>
+<span class="kw">Future</span><span class="op">&lt;</span><span class="type">Response</span><span class="op">&gt;</span> <span class="fn">onPostRequest</span><span class="op">(</span>
+  <span class="type">RequestContext</span> <span class="var">context</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="var">body</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">context</span><span class="op">.</span><span class="prop">request</span><span class="op">.</span><span class="fn">json</span><span class="op">();</span>
+  <span class="cmt">// Traite la création...</span>
+  <span class="kw">return</span> <span class="type">Response</span><span class="op">.</span><span class="fn">json</span><span class="op">(</span>
+    <span class="prop">statusCode</span><span class="op">:</span> <span class="num">201</span><span class="op">,</span>
+    <span class="prop">body</span><span class="op">:</span> <span class="var">body</span><span class="op">,</span>
+  <span class="op">);</span>
+<span class="op">}</span></pre>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--accent);">⚡ Côté Flutter + Dio (client)</h3>
+        <div class="code-card">
+          <div class="code-header">
+            <div class="code-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+            <span class="code-filename">lib/services/user_service.dart</span>
+          </div>
+          <pre><span class="kw">class</span> <span class="cls">UserService</span> <span class="op">{</span>
+  <span class="kw">final</span> <span class="type">Dio</span> <span class="var">dio</span><span class="op">;</span>
+  <span class="cls">UserService</span><span class="op">(</span><span class="kw">this</span><span class="op">.</span><span class="var">dio</span><span class="op">);</span>
+
+  <span class="cmt">// Frappe exactement GET /users</span>
+  <span class="cmt">// sur ton serveur Dart Frog</span>
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">List</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;&gt;</span> <span class="fn">getUsers</span><span class="op">()</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">final</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">dio</span><span class="op">.</span><span class="fn">get</span><span class="op">(</span><span class="str">'/users'</span><span class="op">);</span>
+    <span class="kw">return</span> <span class="op">(</span><span class="var">res</span><span class="op">.</span><span class="prop">data</span> <span class="kw">as</span> <span class="type">List</span><span class="op">)</span>
+      <span class="op">.</span><span class="fn">map</span><span class="op">(</span><span class="fn">User.fromJson</span><span class="op">).</span><span class="fn">toList</span><span class="op">();</span>
+  <span class="op">}</span>
+
+  <span class="kw">Future</span><span class="op">&lt;</span><span class="type">User</span><span class="op">&gt;</span> <span class="fn">createUser</span><span class="op">(</span><span class="type">Map</span> <span class="var">data</span><span class="op">)</span> <span class="kw">async</span> <span class="op">{</span>
+    <span class="kw">final</span> <span class="var">res</span> <span class="op">=</span> <span class="kw">await</span> <span class="var">dio</span><span class="op">.</span><span class="fn">post</span><span class="op">(</span>
+      <span class="str">'/users'</span><span class="op">,</span>
+      <span class="prop">data</span><span class="op">:</span> <span class="var">data</span><span class="op">,</span>
+    <span class="op">);</span>
+    <span class="kw">return</span> <span class="type">User</span><span class="op">.</span><span class="fn">fromJson</span><span class="op">(</span><span class="var">res</span><span class="op">.</span><span class="prop">data</span><span class="op">);</span>
+  <span class="op">}</span>
+<span class="op">}</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CHECKLIST FINALE -->
+<section id="checklist">
+  <div class="container">
+    <p class="section-label">08 — Récap</p>
+    <h2 class="section-title">Ta checklist de maîtrise Dio</h2>
+    <p class="section-sub">Coche chaque item pour valider ta progression.</p>
+
+    <div class="two-col reveal">
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--muted);">FONDAMENTAUX</h3>
+        <ul class="checklist">
+          <li><span class="check">✓</span> Configurer Dio avec BaseOptions (baseUrl, timeout)</li>
+          <li><span class="check">✓</span> Faire un GET et parser la réponse JSON</li>
+          <li><span class="check">✓</span> Faire un POST avec un body JSON</li>
+          <li><span class="check">✓</span> Utiliser query parameters avec GET</li>
+          <li><span class="check">✓</span> Gérer les erreurs avec DioException</li>
+          <li><span class="check">✓</span> Comprendre les codes HTTP (200, 201, 400, 401, 404, 500)</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: var(--muted);">INTERMÉDIAIRE & AVANCÉ</h3>
+        <ul class="checklist">
+          <li><span class="check">✓</span> Créer un Interceptor d'authentification JWT</li>
+          <li><span class="check">✓</span> Injecter Dio via un Provider Riverpod</li>
+          <li><span class="check">✓</span> Utiliser FutureProvider avec .when()</li>
+          <li><span class="check">✓</span> Uploader un fichier avec FormData</li>
+          <li><span class="check">✓</span> Annuler une requête avec CancelToken</li>
+          <li><span class="check">✓</span> Connecter ton app Flutter à un backend Dart Frog</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-success reveal" style="margin-top: 2rem;">
+      <span class="callout-icon">🚀</span>
+      <div>
+        <strong>Prochain niveau :</strong> Explore <code>dio_cache_interceptor</code> pour le mode hors ligne,
+        <code>pretty_dio_logger</code> pour de beaux logs en console, et <code>retrofit</code> pour générer
+        automatiquement ton client HTTP depuis des annotations.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">⚡ DIO MASTERY</div>
+  <p>
+    Guide complet pour maîtriser Dio dans Flutter avec Riverpod.<br>
+    Compatible avec vos projets Dart Frog backend.<br>
+    <span style="opacity: 0.5;">Dio v5.x · Flutter Riverpod v2.x · Dart Frog</span>
+  </p>
+</footer>
+
+<script>
+// Scroll reveal animation
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
